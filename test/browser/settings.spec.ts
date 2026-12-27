@@ -16,7 +16,7 @@ test('the gear menu holds the project and one way to the settings', async ({ pag
   const check = await open(page)
   await page.locator('#settings summary').click()
   const items = page.locator('#settings .menu button:visible')
-  await expect(items).toHaveText([/^New project/, /^Open local project…/, /^Rename project…/, /^Import \.strudel or MIDI…/,
+  await expect(items).toHaveText([/^New project/, /^Open local project…/, /^Rename project…/, /^Import \.strudel, \.js or MIDI…/,
     /^Add MIDI or a sample…/, /^Export \.strudel/, /^Export audio or MIDI…/, /^Settings…/])
   await page.getByRole('button', { name: 'Settings…' }).press('Enter')
   await expect(settings(page)).toBeVisible()

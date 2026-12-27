@@ -105,7 +105,7 @@ test.describe('touch', () => {
   })
 })
 
-test('audio loads before the first Play and stays silent until then', async ({ page }) => {
+test('audio loads before the first Play and stays silent until then', async ({ page, browserName }) => {
   await page.addInitScript(() => {
     const Native = window.AudioContext
     const contexts: AudioContext[] = []
@@ -125,11 +125,19 @@ test('audio loads before the first Play and stays silent until then', async ({ p
   })
   const check = await open(page)
   await expect.poll(() => page.evaluate(() => (window as unknown as { modules: string[] }).modules.length)).toBeGreaterThan(0)
-  const states = () => page.evaluate(() => (window as unknown as { contexts: AudioContext[] }).contexts.map(context => context.state))
-  await expect.poll(states).toEqual(['suspended'])
+  const clock = () => page.evaluate(() => (window as unknown as { contexts: AudioContext[] }).contexts.map(context =>
+    ({ state: context.state, time: context.currentTime })))
+  // WebKit can report an interrupted context until the first user gesture. Its clock must still be stopped.
+  const idle = browserName === 'webkit' ? /^(suspended|interrupted)$/ : /^suspended$/
+  await expect.poll(clock).toEqual([{ state: expect.stringMatching(idle), time: expect.any(Number) }])
+  const [before] = await clock()
+  await page.waitForTimeout(100)
+  expect(await clock()).toEqual([{ state: expect.stringMatching(idle), time: before.time }])
   await page.locator('#play').click()
   await expect(page.locator('#position')).not.toHaveText('01.1.1')
-  expect(await states()).toEqual(['running'])
+  const playing = await clock()
+  expect(playing.map(context => context.state)).toEqual(['running'])
+  expect(playing[0].time).toBeGreaterThan(before.time)
   await check()
 })
 
@@ -148,9 +156,13 @@ test('both fonts load with the page, once each', async ({ page }) => {
   const requests: string[] = []
   page.on('request', request => requests.push(request.url()))
   const check = await open(page)
-  await page.evaluate(() => document.fonts.ready)
-  const fonts = await page.locator('head link[rel=preload][as=font]').evaluateAll(links => links.map(link => (link as HTMLLinkElement).href))
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready
+    return Array.from(document.fonts).filter(face => face.status === 'loaded').map(face => face.family.replace(/['"]/g, '')).sort()
+  })
+  expect(loaded).toEqual(['Archivo', 'IBM Plex Mono'])
+  const fonts = requests.filter(url => url.endsWith('.woff2'))
   expect(fonts).toHaveLength(2)
-  for (const font of fonts) expect(requests.filter(url => url === font)).toHaveLength(1)
+  expect(new Set(fonts).size).toBe(2)
   await check()
 })

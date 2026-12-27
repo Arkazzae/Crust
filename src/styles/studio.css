@@ -9,18 +9,6 @@
 @import './offline.css';
 @import './load.css';
 
-@font-face {
-  font-family: Archivo;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-display: swap;
-  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2');
-}
-
 /* Every size is in rem, and 1rem is the scale of the whole interface.
    Up to 1440 × 900 it is 16px and the layout reflows at the breakpoints.
    A larger screen shows the 1440 × 900 layout magnified by the smaller of its two ratios,
