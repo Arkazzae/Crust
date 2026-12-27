@@ -222,6 +222,10 @@ export function skipTrivia(source: string, from: number) {
   return i
 }
 
+// These aliases have exactly the same arguments. Preserve the source spans
+// so a large, already editable grid never has to be expanded by the converter.
+const trackAliases = new Map([['sound', 's'], ['vel', 'velocity'], ['rsize', 'roomsize']])
+
 function track(source: string, expr: Expression, name: string): Track {
   const controls: Track['controls'] = {}
   let synth = ''
@@ -234,7 +238,7 @@ function track(source: string, expr: Expression, name: string): Track {
     const arg = node.arguments[0]
     check(!node.optional && !member.computed && !member.optional && member.property.type === 'Identifier'
       && member.object.type !== 'Super', member.property, 'Use a direct control call such as .lpf(1200).')
-    const key = member.property.name
+    const key = trackAliases.get(member.property.name) ?? member.property.name
     // A negative number such as .penv(-12) is a minus sign before a numeric literal.
     const negative = arg?.type === 'UnaryExpression' && arg.operator === '-' && arg.argument.type === 'Literal'
       && typeof arg.argument.value === 'number'
@@ -248,7 +252,9 @@ function track(source: string, expr: Expression, name: string): Track {
       synth = sounds[0]
       sound = { start: arg.start, end: arg.end }
     } else if (key === 's') {
-      check(!synth && typeof value === 'string' && isSound(value), arg,
+      // A community alias like .sound("tri") needs the converter's instrument
+      // mapping. Treating it as a new, unloaded user sample would mute the track.
+      check(!synth && typeof value === 'string' && isSound(value) && !(member.property.name === 'sound' && isOwnName(value)), arg,
         `Choose one sound with .s(): a local synth such as ${synths.join(', ')}, a sampled instrument such as piano or bassdrum1, or a name for your own sample.`)
       synth = value
       sound = { start: arg.start, end: arg.end }
@@ -340,9 +346,16 @@ export function readProject(source: string) {
   if (isCall(body[0], 'setcpm')) {
     const tempo = body[0]
     const arg = tempo.arguments[0]
-    check(tempo.arguments.length === 1 && arg.type === 'Literal' && typeof arg.value === 'number'
-      && arg.value >= tempoRange[0] / 4 && arg.value <= tempoRange[1] / 4, arg ?? tempo, 'Use setcpm from 11.25 to 50 (45–200 BPM).')
-    cpm = arg.value
+    // setcpm(BPM / 4) is common in the REPL. Only divide numeric literals,
+    // keeping the whole argument as the range Studio replaces on a tempo edit.
+    const value = arg?.type === 'Literal' ? arg.value
+      : arg?.type === 'BinaryExpression' && arg.operator === '/' &&
+        arg.left.type === 'Literal' && typeof arg.left.value === 'number' &&
+        arg.right.type === 'Literal' && typeof arg.right.value === 'number'
+        ? arg.left.value / arg.right.value : undefined
+    check(tempo.arguments.length === 1 && typeof value === 'number'
+      && value >= tempoRange[0] / 4 && value <= tempoRange[1] / 4, arg ?? tempo, 'Use setcpm from 11.25 to 50 (45–200 BPM).')
+    cpm = value
     tempoAt = { start: arg.start, end: arg.end }
     body.shift()
   }

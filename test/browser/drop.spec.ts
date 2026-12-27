@@ -43,7 +43,7 @@ test('a MIDI file dropped anywhere opens, on the Arranger joins and on a track r
   const dialog = page.locator('#midi-dialog')
 
   // Anywhere else, the file opens as a new project after the usual summary.
-  expect(await drag(page, page.locator('#devices'), [midiFile()])).toBe('Drop a .strudel or MIDI file to open it as a new project')
+  expect(await drag(page, page.locator('#devices'), [midiFile()])).toBe('Drop a .strudel, .js or MIDI file to open it as a new project')
   await expect(page.getByRole('dialog', { name: 'Import Song' })).toBeVisible()
   await expect(page.locator('#confirm-midi')).toHaveText('Open as new project')
   await page.locator('#cancel-midi').click()
@@ -103,7 +103,7 @@ test('dropped .strudel files open, and other files, several files or a Code draf
   await expect(page.locator('#title')).toHaveText('Dropped')
 
   await drag(page, page.locator('#arrangement'), [{ name: 'Cover.png', type: 'image/png', bytes: [1, 2, 3] }])
-  await expect(page.locator('#problem-message')).toHaveText('Crust opens .strudel, MIDI and audio files. Drop one of those. Your applied project is unchanged.')
+  await expect(page.locator('#problem-message')).toHaveText('Crust opens .strudel, .js, .txt, MIDI and audio files. Drop one of those. Your applied project is unchanged.')
   await page.locator('#problem').getByRole('button', { name: 'Close' }).click()
 
   await drag(page, page.locator('#arrangement'), [midiFile('A.mid'), midiFile('B.mid')])
@@ -163,5 +163,38 @@ test('the gear menu adds MIDI tracks and the Inspector replaces a track’s note
   expect(replaced).toContain('.s("triangle")')
   await page.keyboard.press('ControlOrMeta+z')
   expect(await download(page)).toBe(demo)
+  check()
+})
+
+test('dropped JavaScript opens only after review and remains editable after reload', async ({ page }) => {
+  const check = await open(page)
+  const code = 'setcpm(108 / 4)\n$: s("bd*4, hh*8")\nlead: note(60).sound("tri")'
+  const item = { name: 'External.js', type: 'text/javascript', bytes: [...new TextEncoder().encode(code)] }
+  const target = page.locator('#devices')
+  await drag(page, target, [item])
+  const review = page.getByRole('dialog', { name: 'Convert Strudel pattern' })
+  await expect(review).toBeVisible()
+  await expect(review).toContainText('108 BPM · 8 bars · 3 tracks')
+  await expect(review).toContainText('bd plays on sbd')
+  await expect(page.locator('#title')).toHaveText('Glass Prelude')
+  await page.keyboard.press('Escape')
+  expect(await download(page)).toBe(demo)
+  await drag(page, target, [item])
+  await review.getByRole('button', { name: 'Open as new project' }).click()
+  await expect(page.locator('#title')).toHaveText('External')
+  await expect(page.locator('.track')).toHaveCount(3)
+  await expect(page.locator('#save-state')).toHaveText('Saved locally')
+  await page.reload()
+  await expect(page.locator('#title')).toHaveText('External')
+  await page.getByRole('button', { name: 'Cue lead, bar 2' }).click()
+  await page.locator('#play').click()
+  await expect(page.locator('#play')).toHaveAccessibleName('Pause')
+  await expect.poll(() => page.locator('.meter i').first().evaluate(element =>
+    new DOMMatrix(getComputedStyle(element).transform).a)).toBeGreaterThan(0.01)
+  await page.locator('#stop').click()
+  const exported = await download(page)
+  expect(exported).toContain('setcpm(27)')
+  expect(exported).toContain('.s("triangle")')
+  expect(exported).not.toContain('$:')
   check()
 })

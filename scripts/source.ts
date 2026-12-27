@@ -9,7 +9,7 @@ function add(file: string, name = file) {
 }
 
 for (const path of ['index.html', 'package.json', 'package-lock.json', 'tsconfig.json',
-  'vite.config.ts', 'playwright.config.ts', 'scripts/source.ts', 'scripts/offline.ts', 'scripts/icons.ts',
+  'vite.config.ts', 'playwright.config.ts', 'scripts/source.ts', 'scripts/offline.ts', 'scripts/icons.ts', 'scripts/check-imports.ts',
   'docs/assets/mark.svg', 'docs/assets/wordmark.svg', 'LICENSE']) add(path)
 
 // The manifest and its icons are copied to the site as they are. The install screenshots stay out.
@@ -22,13 +22,17 @@ for (const dir of ['src', 'test', 'public']) {
 }
 
 const engines = ['@strudel/core', '@strudel/pattern', '@strudel/mini', '@strudel/draw',
-  '@strudel/webaudio', 'superdough']
+  '@strudel/tonal', '@strudel/webaudio', 'superdough']
 for (const name of engines) {
   const dir = 'node_modules/' + name
   for (const file of readdirSync(dir)) {
     if (/\.(m?js|pegjs|json)$/.test(file)) add(dir + '/' + file, 'upstream/' + name + '/' + file)
   }
 }
+
+// The community worker uses Tonal for scales and voicings.
+add('node_modules/@tonaljs/tonal/LICENSE', 'upstream/@tonaljs/tonal/LICENSE')
+add('node_modules/chord-voicings/package.json', 'upstream/chord-voicings/package.json')
 
 // The MP3 encoder is LGPL-3.0. Ship the exact module the build bundles beside its license.
 for (const file of ['package.json', 'README.md', 'dist/lamejs.js']) {

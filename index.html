@@ -30,7 +30,7 @@
           <button id="open"><i data-icon="open"></i>Open local project…</button>
           <button id="rename"><i data-icon="rename"></i>Rename project…</button>
           <hr>
-          <button id="import"><i data-icon="upload"></i>Import .strudel or MIDI…</button>
+          <button id="import"><i data-icon="upload"></i>Import .strudel, .js or MIDI…</button>
           <button id="add-file"><i data-icon="add"></i>Add MIDI or a sample…</button>
           <hr>
           <button id="export" aria-label="Export .strudel"><i data-icon="download"></i>Export .strudel</button>
@@ -38,7 +38,7 @@
           <button id="export-zip" hidden><i data-icon="download"></i>Export with samples (.zip)</button>
           <hr>
           <button id="open-settings"><i data-icon="sliders"></i>Settings…</button>
-          <input type="file" id="file" accept=".strudel,.txt,.mid,.midi,text/plain,audio/midi,audio/x-midi" hidden>
+          <input type="file" id="file" accept=".strudel,.js,.mjs,.txt,.mid,.midi,text/javascript,application/javascript,text/plain,audio/midi,audio/x-midi" hidden>
           <input type="file" id="addition" accept=".mid,.midi,.wav,.mp3,.flac,.ogg,.oga,audio/midi,audio/x-midi,audio/wav,audio/mpeg,audio/flac,audio/ogg" hidden>
           <input type="file" id="sample-file" accept=".wav,.mp3,.flac,.ogg,.oga,audio/wav,audio/mpeg,audio/flac,audio/ogg" hidden>
           <input type="file" id="midi-file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
@@ -418,6 +418,7 @@
     <ul id="midi-changes" aria-labelledby="midi-changes-title"></ul>
     <p class="export-note" id="midi-note">Each track starts at its instrument’s volume, with velocities measured against its loudest note. The file opens as a new project, and the current one stays in your local projects.</p>
     <div class="dialog-actions">
+      <button type="button" id="save-original" hidden>Save original</button>
       <button type="button" id="cancel-midi">Cancel</button>
       <button type="button" class="primary" id="confirm-midi" autofocus>Open as new project</button>
     </div>
@@ -454,7 +455,7 @@
   <dialog id="info" aria-labelledby="info-title">
     <form method="dialog"><h2 id="info-title">About Crust</h2><button aria-label="Close" autofocus><i data-icon="close"></i></button></form>
     <div id="about-content">
-      <p>Crust is a visual studio for <a href="https://strudel.cc/" target="_blank" rel="noopener">Strudel</a>. Click a clip or the ruler to cue playback. Hold Shift and drag on the ruler, or drag an end of its bracket, to loop over a few bars. Click a key to switch a step on or off, and drag it up or down to tune. Drag a clip to move it, or hold Alt to copy it. The piano roll edits the same bar. Open a device to turn its dials, pick a preset or save your own, and use its power button to switch it off or on. The Inspector edits the selected track’s sound, envelope and bar. The Browser adds tracks and finds effects and presets. Open Code to edit the same Strudel in Monaco. Apply a draft to hear it. Crust saves projects and drafts in this browser when storage is available. Use the gear menu to open a project, import a .strudel or MIDI file, export a .strudel file or render audio and MIDI. Drop a file on the page to open it, on the Arranger to add its MIDI parts as tracks, or on a track to replace its notes. Drop an audio file to add your own sample, which stays in this browser. Open Live in the footer to play the selected track from a MIDI keyboard or the computer keys, and choose Link to MIDI control in a dial’s or fader’s menu to link it to a knob. Rec records what you play onto the grid, and Audio in the footer records a microphone onto a new track.</p>
+      <p>Crust is a visual studio for <a href="https://strudel.cc/" target="_blank" rel="noopener">Strudel</a>. Click a clip or the ruler to cue playback. Hold Shift and drag on the ruler, or drag an end of its bracket, to loop over a few bars. Click a key to switch a step on or off, and drag it up or down to tune. Drag a clip to move it, or hold Alt to copy it. The piano roll edits the same bar. Open a device to turn its dials, pick a preset or save your own, and use its power button to switch it off or on. The Inspector edits the selected track’s sound, envelope and bar. The Browser adds tracks and finds effects and presets. Open Code to edit the same Strudel in Monaco. Apply a draft to hear it. Crust saves projects and drafts in this browser when storage is available. Use the gear menu to open a project, import a .strudel, .js or MIDI file, export a .strudel file or render audio and MIDI. Drop a file on the page to open it, on the Arranger to add its MIDI parts as tracks, or on a track to replace its notes. Drop an audio file to add your own sample, which stays in this browser. Open Live in the footer to play the selected track from a MIDI keyboard or the computer keys, and choose Link to MIDI control in a dial’s or fader’s menu to link it to a knob. Rec records what you play onto the grid, and Audio in the footer records a microphone onto a new track.</p>
       <p>Glass Prelude adapts bars 1–8 of J. S. Bach’s Prelude in C major, BWV 846. <a href="https://imslp.org/wiki/Special:ReverseLookup/2206" target="_blank" rel="noopener">Bach-Gesellschaft XIV, edited by Franz Kroll, 1866</a>.</p>
       <p>After the first visit, Crust also works offline, except for sampled instruments. To install it as an app, choose Install Crust in the gear menu in Chrome or Edge, or in Safari use Share, then Add to Home Screen on iPhone and iPad, or File, then Add to Dock on a Mac.</p>
       <p>Sampled instruments load from strudel.b-cdn.net only after you allow it: the <a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener">Versilian Community Sample Library</a> (CC0 1.0) and the <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a> by Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>).</p>

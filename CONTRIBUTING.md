@@ -37,6 +37,12 @@ The build writes a static site to `dist/`. Serve the complete directory over HTT
 
 Each push to `main` runs the unit tests and the build, then publishes `dist/` to GitHub Pages through [the Pages workflow](.github/workflows/pages.yml). It then checks that the site serves every file of the build unchanged, including the workers and `crust-source.zip`. To check another copy, run `node scripts/check-site.ts dist <URL>`.
 
+## Check a collection of local Strudel files
+
+After `npm run build`, run `node scripts/check-imports.ts path/to/folder` with local files or folders. Each file opens in a fresh Chromium project library. The check confirms the conversion preview if needed and measures the peak of one full WAV export without normalization. The check blocks external requests. Converted projects use the default local synths and master limiter. The report lists substitutions, project length and peak level. Native projects that need samples are reported separately. A signal verifies that the mix produces audio. It cannot verify that every part matches the original.
+
+The command writes one JSON record per file to stdout, totals to stderr and exits with a nonzero status if any file lacks a verified signal. Keep local collections and reports out of Git.
+
 ## Commit subjects and pull request titles
 
 Use `type(scope): subject`. The scope is optional. Start the description with a lowercase verb, keep the full line within 72 characters and leave off the final period.
