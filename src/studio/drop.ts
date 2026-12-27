@@ -35,7 +35,7 @@ export function mountDrop(actions: Actions) {
   function targetOf(element: Element | null, audio: boolean): { target: DropTarget, text: string, marks: Element[] } {
     const open = audio
       ? { target: { kind: 'add' } as DropTarget, text: 'Drop an audio file to add it as a new track', marks: [] }
-      : { target: { kind: 'open' } as DropTarget, text: 'Drop a .strudel or MIDI file to open it as a new project', marks: [] }
+      : { target: { kind: 'open' } as DropTarget, text: 'Drop a .strudel, .js or MIDI file to open it as a new project', marks: [] }
     if (!element || document.querySelector('dialog[open]')) return open
     const row = element.closest('.track, .lane')
     const track = row && actions.trackAt(row)

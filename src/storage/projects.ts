@@ -7,7 +7,8 @@ import { mountDisk } from '../studio/disk.ts'
 import { button, create, get } from '../studio/dom.ts'
 import { arrangeInto, arrangeMidi, arrangeTrack } from '../import/arrange.ts'
 import { midiLimits, parseMidi } from '../import/midi.ts'
-import { showAddition, showMidi, showReplacement } from '../studio/midi.ts'
+import { showAddition, showMidi, showReplacement, showStrudel } from '../studio/import.ts'
+import { communityPlan } from '../studio/community.ts'
 import { blankProject, describe, download, readFile } from './files.ts'
 import type { Library, LocalProject, State } from './library.ts'
 import { isAudioFile, isMidiFile, type OwnSample } from '../project/samples.ts'
@@ -17,7 +18,7 @@ import type { SampleTarget } from '../studio/samples.ts'
 /** Where a file was dropped: anywhere, onto the Arranger or Browser, or onto one track. */
 export type DropTarget = { kind: 'open' } | { kind: 'add' } | { kind: 'track', index: number }
 
-const isText = (file: File) => /\.(strudel|txt)$/i.test(file.name)
+const textExtension = /\.(strudel|txt|m?js)$/i
 
 interface Actions {
   closeMenu(): void
@@ -81,13 +82,13 @@ export function mountProjects(session: Session, library: Library, demo: string, 
     })
   }
 
-  function activate(next: Score, saved?: LocalProject, name?: string) {
+  function activate(next: Score, saved?: LocalProject, name?: string, master = readMaster(saved?.master)) {
     request++
     switching = true
     try {
       active = saved?.id ?? newId()
       session.open(next, saved, name)
-      actions.activate(saved?.device ?? 'Prism', saved?.code ?? false, readMaster(saved?.master), saved?.links)
+      actions.activate(saved?.device ?? 'Prism', saved?.code ?? false, master, saved?.links)
       // The Studio and its mix know the new tracks by now, since the sound is built again for them right away.
       void actions.samples.open(saved?.samples)
     } finally {
@@ -184,13 +185,22 @@ export function mountProjects(session: Session, library: Library, demo: string, 
   }
   async function openText(file: File) {
     const current = ++request
-    const title = file.name.replace(/\.(strudel|txt)$/i, '').trim().slice(0, 80) || 'Untitled'
+    const title = file.name.replace(textExtension, '').trim().slice(0, 80) || 'Untitled'
     let text
     let candidate
     try {
       text = await readFile(file)
       if (current !== request) return
-      candidate = score(text)
+      try {
+        candidate = score(text)
+      } catch (error) {
+        const plan = await communityPlan(text, title, error)
+        if (current !== request) return
+        showStrudel(plan, false, () => download(title, file), project => {
+          if (current === request) activate(project, undefined, title, readMaster({ limit: true }))
+        })
+        return
+      }
     } catch (error) {
       if (current === request) showError(error, title, text, file)
       return
@@ -276,8 +286,8 @@ export function mountProjects(session: Session, library: Library, demo: string, 
     if (files.length > 1) return showError(new RangeError('Drop one file at a time.'), title)
     if (isMidiFile(file)) return void openMidi(file, target)
     if (isAudioFile(file)) return void actions.samples.receive(file, target.kind === 'track' ? target : { kind: 'add' })
-    if (isText(file)) return void openText(file)
-    showError(new RangeError('Crust opens .strudel, MIDI and audio files. Drop one of those.'), title)
+    if (textExtension.test(file.name)) return void openText(file)
+    showError(new RangeError('Crust opens .strudel, .js, .txt, MIDI and audio files. Drop one of those.'), title)
   }
 
   const dialog = get<HTMLDialogElement>('rename-dialog')

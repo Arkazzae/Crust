@@ -1,6 +1,8 @@
 import { readProject, SourceError, type Parameter, type Span } from '../project/read.ts'
 import type { Session } from '../session/session.ts'
 import { button, create, get, pad, pressed } from '../studio/dom.ts'
+import { communityPlan } from '../studio/community.ts'
+import { showStrudel } from '../studio/import.ts'
 import { palette } from '../studio/timeline.ts'
 import type { mountEditor } from './monaco.ts'
 
@@ -102,7 +104,18 @@ export function mountCode(session: Session, actions: Actions) {
     actions.leave()
   }
 
-  function resolve(commit: boolean) {
+  // The background reader only knows native projects. A community draft
+  // needs an explicit Apply to check whether it can be converted.
+  function draftIssue(text: string) {
+    if (/(?:^|[\s;(,])(?:[\w$]+\s*:|(?:s|sound|n|chord|setcps|arrange)\s*\()|\.(?:sound|scale|bank)\s*\(/m.test(session.draft)) {
+      editor?.mark()
+      status('Strudel draft. Press Apply to check for a conversion to editable steps.', 'draft')
+    } else status(text, 'error')
+  }
+
+  let request = 0
+  async function resolve(commit: boolean) {
+    const current = ++request
     if (!session.dirty) return
     if (!editor) {
       if (!commit) {
@@ -117,9 +130,26 @@ export function mountCode(session: Session, actions: Actions) {
       try {
         session.applyDraft(offset)
       } catch (error) {
-        const problem = error instanceof SourceError ? error :
-          new SourceError('Could not apply this pattern.', { start: offset, end: offset + 1 })
-        status(`${editor.mark(problem)} · ${problem.message}`, 'error')
+        const { draft, project } = session
+        const fresh = () => current === request && session.draft === draft && session.project === project
+        try {
+          editor.mark()
+          status('Checking Strudel pattern…', 'loading')
+          const plan = await communityPlan(draft, project.title, error)
+          if (!fresh()) return
+          status('Apply to review the conversion to editable steps.', 'draft')
+          showStrudel(plan, true, () => actions.download(true), converted => {
+            if (!fresh()) return
+            session.applyDraft(undefined, converted.source)
+            sync()
+            if (!guard.hidden) leave()
+          })
+        } catch (issue) {
+          if (!fresh()) return
+          const problem = issue instanceof SourceError ? issue :
+            new SourceError(issue instanceof Error ? issue.message : 'Could not apply this pattern.', { start: offset, end: offset + 1 })
+          status(`${editor.mark(problem)} · ${problem.message}`, 'error')
+        }
         return
       }
     } else session.revert()
@@ -145,12 +175,13 @@ export function mountCode(session: Session, actions: Actions) {
         if (panel.hidden) return
         editor = mountEditor(get('editor'), session.draft, {
           edit(text) {
+            request++
             session.setDraft(text)
             editor?.mark()
             guard.hidden = true
             controls()
           },
-          issue(text) { if (session.dirty) status(text, 'error') },
+          issue(text) { if (session.dirty) draftIssue(text) },
           cursor(offset, label) {
             get('caret').textContent = label
             if (session.dirty) return
@@ -178,7 +209,7 @@ export function mountCode(session: Session, actions: Actions) {
       readProject(session.draft)
     } catch (error) {
       if (error instanceof SourceError) {
-        status(`${draftLabel} · ${editor.mark(error)} · ${error.message}`, 'error')
+        draftIssue(`${draftLabel} · ${editor.mark(error)} · ${error.message}`)
       }
     }
   }

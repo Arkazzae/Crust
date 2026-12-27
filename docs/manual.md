@@ -8,6 +8,7 @@ When a pattern varies on each pass, the timeline shows what Strudel plays over a
 
 - [Run Studio](#run-studio)
 - [Edit the same project in Code](#edit-the-same-project-in-code)
+- [Import a community pattern](#import-a-community-pattern)
 - [Arrange and edit bars](#arrange-and-edit-bars)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Settings](#settings)
@@ -59,11 +60,21 @@ The floppy disk next to the project name turns while a change is being saved. Po
 
 While you type, playback follows the applied source. The status bar shows errors with a line and column. **Revert** restores the last applied text. **Export draft** downloads your unfinished work as a separate `.draft.strudel` file, even if it has a syntax error. Apply or revert before switching back to Studio. Press Esc to move focus from Monaco to the Code tab.
 
-Crust supports an optional `setcpm`, a single `note(…).s(…)` track or a `stack` of up to eight tracks, an optional `.velocity("…")` right after `note(…)`, and [literal controls](../src/project/read.ts). The local synths are `sbd`, `sine`, `triangle`, `sawtooth`, `square`, `supersaw`, `pulse` and the `white`, `pink` and `brown` noises. A control of a device can take one value for each bar, such as `.lpf("<3400@4 1200@4>")`, and so can a local synth in `.s()`. Studio can play note groups, chords, holds, rests and small repeats. Unsupported expressions stay in the draft. Crust never runs arbitrary JavaScript from the editor.
+The native project format supports an optional `setcpm`, a single `note(…).s(…)` track or a `stack` of up to eight tracks, an optional `.velocity("…")` right after `note(…)`, and [literal controls](../src/project/read.ts). The local synths are `sbd`, `sine`, `triangle`, `sawtooth`, `square`, `supersaw`, `pulse` and the `white`, `pink` and `brown` noises. A control of a device can take one value for each bar, such as `.lpf("<3400@4 1200@4>")`, and so can a local synth in `.s()`. Studio can play note groups, chords, holds, rests and small repeats. For other Strudel patterns, **Apply** can [preview a conversion](#import-a-community-pattern). Unsupported expressions stay in the draft. Crust never runs arbitrary JavaScript from the editor.
 
 The tempo goes from 45 to 200 BPM, with up to two decimals. Hold Shift while dragging or pressing an arrow key for steps of 0.1. Playback changes speed without stopping, and the new tempo goes into the project as `setcpm(26)`, where Strudel counts four beats to a cycle, so 26 is 104 BPM. Undo takes it back. Notes keep their places in the bars. A recorded sample keeps its own speed, so it can run shorter or longer than its bars at another tempo. You cannot change the tempo while recording or with an unapplied Code draft.
 
 The metronome clicks on every beat while the project plays, higher on the first beat of a bar. You can switch it at any time without stopping playback, and this browser remembers it. It is never part of the project or an export.
+
+## Import a community pattern
+
+Drop a UTF-8 `.js`, `.mjs`, `.strudel` or `.txt` file on Studio, or choose **Import .strudel, .js or MIDI…**. To paste code, open **Code**, select all, paste the pattern and press **Apply**. Native projects open as written. A grid with `setcpm(120 / 4)`, `.sound()` for a built-in instrument, `.vel()` or `.rsize()` keeps its bars and source text. For other supported patterns, **Convert Strudel pattern** shows the tempo, tracks, instruments, note counts and changes before you commit.
+
+- **Open as new project** keeps the current project separate. In Code, **Apply conversion** replaces the draft in one undoable edit. **Save original** downloads the input first. Cancel keeps the draft intact.
+- Studio makes an editable loop of eight bars by default. Section patterns using `pickRestart` get 32 bars. An explicit `arrange` sets the length up to 32 bars. The preview lists any voices omitted to keep the eight busiest tracks, notes moved to a grid of 16 or 32 steps, and controls adjusted to fit Studio. Notes stop at a bar line. Longer pieces can be imported in sections.
+- When the conversion needs a sample pack, **Sounds** lets you choose **Local synths** or **Include sampled instruments**. The first is selected unless you allow [sample downloads](#sampled-instruments). External `samples()` and bank calls in the script are skipped either way. A converted file opens with the master limiter on. Applying a draft keeps your current master settings.
+- The converter reads common Strudel expressions including tempo calls, named and `$:` layers, `stack`, `layer`, `pick`, `pickOut`, `pickRestart`, `timeCat`, `arrange`, scales, voicings, Euclidean rhythms, simple helpers and many controls. Repeating patterns, random choices and tempo changes become fixed steps at one tempo.
+- Scripts never run as JavaScript. Some familiar `register` helpers such as `split` and `gString` use local implementations. The preview identifies these substitutions. Live keyboard or MIDI handlers cannot run in an imported loop. Triggered parts can be converted with their gates open. When a conversion fails you can inspect the issue and open the text as a draft.
 
 ## Arrange and edit bars
 
@@ -358,7 +369,7 @@ Open the gear menu next to the project name.
 - **New project** starts with a single silent track. Open **Code** to edit it.
 - **Open local project** lists this browser’s projects and marks those with a draft.
 - **Rename project** updates the first title comment in the file. Apply or revert any draft first.
-- **Import .strudel or MIDI** opens a file as a separate project. A `.strudel` file is UTF-8 text. If Studio cannot read the pattern, you can inspect the issue and keep the original file. **Open as draft** is available for text within the editor limit when you have no pending draft.
+- **Import .strudel, .js or MIDI** opens a file as a separate project. It also reads [community patterns](#import-a-community-pattern). A `.strudel` file is UTF-8 text. If Studio cannot read the pattern, you can inspect the issue and keep the original file. **Open as draft** is available for text within the editor limit when you have no pending draft.
 - A Standard MIDI File becomes a new project with its tempo. Each channel of each track becomes a track on the step grid, up to eight. Before it opens, Crust lists the tracks with their instruments and grids, how many notes play exactly as written, and what changed to fit: notes moved to the nearest step or cut at a bar line, chords of more than four notes, tempo changes, other meters, pitch bends and controllers. A program change picks the instrument, or the track name does when there is none, so a MIDI file exported from Crust comes back with the same sounds. Drums play on the Pulse Drum synth for now.
 - **Add MIDI or a sample** adds to the open project. An audio file becomes a track, and [Your own samples](#your-own-samples) covers what that writes. A MIDI file's parts become new tracks, up to eight in all. The project keeps its tempo and length, and notes after its last bar are left out. The summary says what changed before anything is written, and one undo removes every added track.
 - **Open the demo**, at the end of the project list, opens a fresh Glass Prelude and keeps earlier versions in the list.

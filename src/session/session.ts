@@ -151,10 +151,10 @@ export function createSession(source: string, changed: (change: Change) => void 
     changed('draft')
   }
 
-  function applyDraft(offset?: number) {
+  function applyDraft(offset?: number, conversion?: string) {
     if (!dirty()) return
     // Parsing and scoring must both succeed before any applied state changes.
-    const next = score(draft, project)
+    const next = score(conversion ?? draft, project)
     const at = offset === undefined ? -1 : next.tracks.findIndex(t => offset >= t.start && offset <= t.end)
     const same = next.tracks.findIndex(t => t.id === project.tracks[selected].id)
     const active = same >= 0 ? same : Math.min(selected, next.tracks.length - 1)
