@@ -1,6 +1,6 @@
 # Crust manual
 
-Everything Studio and Code can do, with the pointer and the keyboard. New here? Start with the [README](../README.md) or open [the published Studio](https://arkazzae.github.io/crust/), which needs no installation.
+Everything Studio and Code can do, with the pointer and the keyboard. New here? Start with the [README](../README.md) or open [the published Studio](https://arkazzae.github.io/Crust/), which needs no installation.
 
 In **Studio**, pick a track, cue a clip, change its steps and turn its dials while the loop plays. In **Code**, follow the selected track to its source. Both views share the same playback position, track selection and applied revisions. Monaco keeps a separate typing history for the current draft.
 
@@ -381,7 +381,7 @@ You can also drop a file on the page. A `.strudel` or MIDI file dropped anywhere
 
 ## Install and work offline
 
-After the first visit, the [published Studio](https://arkazzae.github.io/crust/) opens and plays without a connection, Code included. The browser keeps a copy of about 5 MB in the background. Sampled instruments still load from the network.
+After the first visit, the [published Studio](https://arkazzae.github.io/Crust/) opens and plays without a connection, Code included. The browser keeps a copy of about 5 MB in the background. Sampled instruments still load from the network.
 
 To open Crust in its own window, choose **Install Crust…** in the gear menu in Chrome or Edge. In Safari, use **Share → Add to Home Screen** on iPhone and iPad, or **File → Add to Dock** on a Mac. Chrome and Edge share projects between the app and the site. Safari gives the app its own storage, so export a project from the site and import it in the app.
 
