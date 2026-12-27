@@ -779,7 +779,16 @@ async function openStudio() {
     document.documentElement.requestFullscreen({ navigationUI: 'hide' })
       .then(() => keyboard?.lock?.(['Escape', 'KeyW', 'KeyN', 'KeyT'])).catch(() => { wide.checked = !!document.fullscreenElement })
   }
-  document.addEventListener('fullscreenchange', () => { wide.checked = !!document.fullscreenElement })
+  document.addEventListener('fullscreenchange', () => {
+    wide.checked = !!document.fullscreenElement
+    // WebKit can put the full-screen document above the open dialog, intercepting clicks on its controls.
+    const dialog = get<HTMLDialogElement>('settings-dialog')
+    if (wide.checked && dialog.open) {
+      dialog.close()
+      dialog.showModal()
+      wide.focus()
+    }
+  })
   mountGuard({
     say: live.say,
     busy: () => recorder.active || exporter.running
