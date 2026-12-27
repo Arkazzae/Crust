@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://arkazzae.github.io/crust/">
+  <a href="https://arkazzae.github.io/Crust/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
       <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.png">
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://arkazzae.github.io/crust/"><b>Open the Studio</b></a>
+  <a href="https://arkazzae.github.io/Crust/"><b>Open the Studio</b></a>
   &nbsp;·&nbsp;
   <a href="docs/manual.md">Manual</a>
   &nbsp;·&nbsp;
@@ -71,6 +71,7 @@ You can finish a track without typing a line, or pick up some Strudel by turning
 There is more in the drawer:
 
 - Play and record from a MIDI keyboard, or from the one you type on.
+- [Import a community Strudel pattern](docs/manual.md#import-a-community-pattern) from a `.js` file or paste it into Code. Preview the changes before converting it to an editable loop.
 - Drop in a sample, record a microphone, import a MIDI file or load a sampled grand piano.
 - Export WAV, FLAC, MP3, Ogg Opus, separate stems, MIDI or the plain-text `.strudel` file.
 - Skip the sign-up. Projects and samples stay in your browser, and after the first visit Crust opens offline.
@@ -88,8 +89,8 @@ In return, Crust is picky about what it reads. A project is a `stack` of up to e
 You need Node.js 24 or newer.
 
 ```sh
-git clone https://github.com/Arkazzae/crust.git
-cd crust
+git clone https://github.com/Arkazzae/Crust.git
+cd Crust
 npm ci
 npm run dev
 ```
